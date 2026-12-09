@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import './App.css'
+import QRCode from 'qrcode'
 
 function AdminApp() {
   const [session, setSession] = useState(null)
@@ -125,6 +126,11 @@ function Admin() {
 
 function AlbumDetail({ album, onBack }) {
   const [photos, setPhotos] = useState([])
+  const [qr, setQr] = useState('')
+
+  useEffect(() => {
+    QRCode.toDataURL(window.location.origin + '/?a=' + album.token, { width: 600, margin: 2 }).then(setQr)
+  }, [])
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -204,6 +210,15 @@ function AlbumDetail({ album, onBack }) {
         <button className="ghost" onClick={onBack}>Kembali</button>
       </div>
 
+      {qr && (
+        <div className="qrbox">
+          <img src={qr} />
+          <a href={qr} download={'qr-' + album.title + '.png'}>
+            <button>Unduh QR</button>
+          </a>
+        </div>
+      )}
+      
       <input type="file" accept="image/jpeg" multiple onChange={unggah} disabled={busy} />
       {status && <p className="muted">{status}</p>}
 
